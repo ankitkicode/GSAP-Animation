@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GSAP Motion — Interactive Showcase</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root{
+        --bg:#0b1020; --muted:#9ca3ff66; --accent:#6366f1;
+      }
+      html,body { height:100%; margin:0; background:var(--bg); color:#eef2ff; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+      .cursor { width:18px; height:18px; border:2px solid var(--accent); border-radius:50%; position:fixed; top:0; left:0; pointer-events:none; transform:translate(-50%,-50%); z-index:60; mix-blend-mode: difference; background:transparent; }
+      /* Progress bar style */
+      [data-scroll-progress] { position:fixed; top:0; left:0; height:4px; width:100%; transform-origin:left; transform:scaleX(0); background:linear-gradient(90deg,#06b6d4,#8b5cf6); z-index:80; }
+      /* device/preview helpers */
+      .device { border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,0.04); box-shadow:0 12px 50px -20px rgba(0,0,0,0.6); }
+      .device .screen { display:block; width:100%; height:100%; object-fit:cover; }
+      /* small helper for magnet grid */
+      .magnet-item { cursor:default; user-select:none; }
+      /* subtle responsive tweaks */
+      @media (max-width:768px){
+        .hero-title { font-size: clamp(2rem, 6vw, 3rem); }
+        .hero-sub { font-size: 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- Scroll progress bar -->
+    <div data-scroll-progress></div>
+
+    <!-- Cursor elements (for inertiaCursor / cursor follow) -->
+    <div data-cursor-outline class="cursor" aria-hidden="true"></div>
+    <div data-cursor-dot style="width:8px; height:8px; background:var(--accent); border-radius:50%; position:fixed; top:0; left:0; transform:translate(-50%,-50%); pointer-events:none; z-index:61;"></div>
+
+    <!-- HERO -->
+    <header class="min-h-screen flex flex-col items-center justify-center text-center px-6">
+      <h1 class="gsap-animate hero-title text-6xl font-extrabold leading-tight mb-6" data-animate="fade-up, delay:0.15, duration:1.1" data-split="words">
+        GSAP Motion — Live Interactive Animations
+      </h1>
+      <p class="gsap-animate hero-sub text-lg text-indigo-200 max-w-2xl" data-animate="fade, delay:0.35">
+        Data-driven animation engine — add <code>data-*</code> or classes and the system handles the rest.
+      </p>
+      <div class="mt-10 flex gap-4">
+        <a href="#features" class="magnetic click-pulse rippleOnClick bg-indigo-600 px-6 py-3 rounded-full font-medium shadow" data-magnetic data-pulse data-glow="#8b5cf6">Explore</a>
+        <a href="#playground" class="magnetic click-pulse bg-transparent border border-indigo-500 px-6 py-3 rounded-full font-medium">Playground</a>
+      </div>
+
+      <!-- floating devices showcase -->
+      <div class="relative w-full max-w-6xl mt-16" style="height:420px;">
+        <div class="device absolute left-10 top-8 w-[360px] h-[230px] floating" data-tilt data-animate="fade-up, delay:0.25">
+          <img class="screen" src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=80" alt="App preview">
+        </div>
+        <div class="device absolute right-24 bottom-6 w-[200px] h-[420px] floating" data-tilt data-animate="fade-up, delay:0.45">
+          <img class="screen" src="https://images.unsplash.com/photo-1587825140708-6b8502d3b448?w=800&q=80" alt="Phone preview">
+        </div>
+      </div>
+    </header>
+
+    <!-- FEATURES -->
+    <section id="features" class="py-20 px-6 bg-[#071022]">
+      <div class="max-w-6xl mx-auto text-center">
+        <h2 class="gsap-animate text-4xl font-bold mb-6" data-animate="fade-up, y:40">Why pick GSAP Motion</h2>
+        <p class="text-indigo-300 max-w-3xl mx-auto mb-12 gsap-animate" data-animate="fade, delay:0.2">Built for designers and devs — performance-first animations that scale from micro interactions to heroic storytelling.</p>
+
+        <div class="grid md:grid-cols-3 gap-8">
+          <article class="tilt-card gsap-animate device p-6 bg-[#0b1220]" data-animate="slide-left, delay:0.12">
+            <h3 class="text-xl font-semibold text-indigo-400 mb-2">Declarative</h3>
+            <p class="text-sm text-slate-300">Use HTML attributes to control animation presets — no verbose JS required.</p>
+          </article>
+
+          <article class="tilt-card gsap-animate device p-6 bg-[#0b1220]" data-animate="fade-up, delay:0.24">
+            <h3 class="text-xl font-semibold text-indigo-400 mb-2">Micro Interactions</h3>
+            <p class="text-sm text-slate-300">Magnetic buttons, hover 3D, ripple clicks — all ready to drop into components.</p>
+          </article>
+
+          <article class="tilt-card gsap-animate device p-6 bg-[#0b1220]" data-animate="slide-right, delay:0.36">
+            <h3 class="text-xl font-semibold text-indigo-400 mb-2">Physics Layer</h3>
+            <p class="text-sm text-slate-300">Velocity-based parallax, inertia cursor and magnetic grids make UI feel alive.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAYGROUND: Mask Reveal + Highlight Text + Parallax -->
+    <section id="playground" class="py-24 px-6">
+      <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <h3 class="gsap-animate text-3xl font-bold mb-4" data-animate="fade-up, delay:0.1">Mask Reveal</h3>
+          <p class="text-slate-300 mb-6 gsap-animate" data-animate="fade, delay:0.25">Image reveals itself with a smooth clip-path animation as you scroll.</p>
+
+          <div class="img-container device" data-mask-reveal>
+            <img src="https://images.unsplash.com/photo-1682687220247-9f786e34d472?w=1400&q=80" alt="Reveal landscape">
+          </div>
+        </div>
+
+        <div>
+          <h3 class="gsap-animate text-3xl font-bold mb-4" data-animate="fade-up, delay:0.2">Highlight Text</h3>
+          <p class="gsap-animate text-slate-300" data-highlight-text data-base-color="#6b7280" data-highlight-text="#06b6d4">
+            This paragraph uses SplitText to highlight words as you scroll. Great for storytelling, features or tutorials — it pulls attention where you want it.
+          </p>
+
+          <div class="mt-8">
+            <div class="gsap-animate float-physics inline-block text-5xl">✨</div>
+            <div class="gsap-animate float-physics inline-block text-5xl ml-6">🚀</div>
+            <div class="gsap-animate float-physics inline-block text-5xl ml-6">💡</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEPTH PARALLAX SECTION -->
+    <section class="relative h-[80vh] px-6 overflow-hidden">
+      <div data-depth="0.1" class="absolute inset-0 bg-gradient-to-r from-indigo-900 to-purple-800 opacity-40"></div>
+      <div data-depth="0.3" class="absolute left-10 top-16 text-[160px] font-extrabold text-indigo-500 opacity-10 select-none">GSAP</div>
+      <div data-depth="0.6" class="absolute right-10 bottom-10 text-[120px] font-extrabold text-purple-400 opacity-12 select-none">MOTION</div>
+
+      <div class="relative z-20 flex flex-col items-center justify-center h-full">
+        <h2 class="gsap-animate text-5xl font-bold mb-4" data-animate="fade-up, scroll:true, y:80">Depth Parallax</h2>
+        <p class="text-indigo-200 max-w-xl text-center gsap-animate" data-animate="fade, delay:0.25, scroll:true">Mouse + scroll blended depth layers for a cinematic feeling.</p>
+      </div>
+    </section>
+
+    <!-- MAGNETIC GRID PLAYGROUND -->
+    <section id="grid" class="py-20 bg-[#071022] px-6">
+      <div class="max-w-6xl mx-auto text-center mb-8">
+        <h3 class="gsap-animate text-3xl font-bold" data-animate="fade-up, delay:0.1">Physics Grid Playground</h3>
+        <p class="text-slate-400 mt-3 gsap-animate" data-animate="fade, delay:0.2">Hover the grid to feel the magnetism.</p>
+      </div>
+
+      <div class="magnet-grid grid grid-cols-3 md:grid-cols-6 gap-6 max-w-5xl mx-auto">
+        <div class="magnet-item hover-3d magnet-item tilt-card device p-6 bg-[#0b1220] rounded-xl flex items-center justify-center text-3xl">⚡</div>
+        <div class="magnet-item hover-3d magnet-item tilt-card device p-6 bg-[#0b1220] rounded-xl flex items-center justify-center text-3xl">🌀</div>
+        <div class="magnet-item hover-3d magnet-item tilt-card device p-6 bg-[#0b1220] rounded-xl flex items-center justify-center text-3xl">💫</div>
+        <div class="magnet-item hover-3d magnet-item tilt-card device p-6 bg-[#0b1220] rounded-xl flex items-center justify-center text-3xl">🔥</div>
+        <div class="magnet-item hover-3d magnet-item tilt-card device p-6 bg-[#0b1220] rounded-xl flex items-center justify-center text-3xl">🌈</div>
+        <div class="magnet-item hover-3d magnet-item tilt-card device p-6 bg-[#0b1220] rounded-xl flex items-center justify-center text-3xl">🚀</div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="py-24 px-6">
+      <div class="max-w-6xl mx-auto text-center">
+        <h3 class="gsap-animate text-4xl font-bold mb-8" data-animate="fade-up, y:30">Developers Love It</h3>
+        <div class="grid md:grid-cols-3 gap-6">
+          <blockquote class="gsap-animate device p-6 bg-[#0b1220] rounded-xl" data-animate="physics-reveal, delay:0.1">
+            <p class="text-slate-300 mb-4">"Fast, predictable, and fun — perfect for production UIs."</p>
+            <cite class="text-indigo-400">— Arjun, Frontend Lead</cite>
+          </blockquote>
+
+          <blockquote class="gsap-animate device p-6 bg-[#0b1220] rounded-xl" data-animate="physics-reveal, delay:0.2">
+            <p class="text-slate-300 mb-4">"Made our landing feel alive with minimal effort."</p>
+            <cite class="text-indigo-400">— Maya, UX Engineer</cite>
+          </blockquote>
+
+          <blockquote class="gsap-animate device p-6 bg-[#0b1220] rounded-xl" data-animate="physics-reveal, delay:0.3">
+            <p class="text-slate-300 mb-4">"The physics layer is next-level — smooth and natural."</p>
+            <cite class="text-indigo-400">— Leo, Motion Designer</cite>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-20 px-6 bg-gradient-to-b from-indigo-700 to-purple-700 text-center">
+      <h3 class="gsap-animate text-3xl font-bold mb-3" data-animate="fade-up">Ready to build with motion?</h3>
+      <p class="text-indigo-100 mb-6 gsap-animate" data-animate="fade, delay:0.2">Drop the engine in your project and start animating with HTML attributes.</p>
+      <a class="magnetic click-pulse device inline-block px-8 py-3 rounded-full bg-white text-indigo-700 font-semibold" data-magnetic data-pulse>Get the Kit</a>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 text-center text-slate-400">
+      <small>Made with ❤️ — GSAP Motion</small>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
